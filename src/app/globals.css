@@ -1,0 +1,107 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --accent: #00B67A;
+    --accent-hover: #00A06C;
+    --accent-light: #E6F9F2;
+    --bg: #ffffff;
+    --surface: #F7F8FA;
+    --surface-2: #EEF0F4;
+    --border: #E4E7EC;
+    --text: #111827;
+    --text-muted: #6B7280;
+    --text-subtle: #9CA3AF;
+  }
+
+  .dark {
+    --bg: #0C0F14;
+    --surface: #161B22;
+    --surface-2: #1E252F;
+    --border: #21272F;
+    --text: #F0F2F5;
+    --text-muted: #9CA3AF;
+    --text-subtle: #6B7280;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  html {
+    @apply antialiased;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--bg);
+    color: var(--text);
+    @apply transition-colors duration-200;
+  }
+
+  ::selection {
+    background-color: rgba(0, 182, 122, 0.2);
+  }
+}
+
+@layer components {
+  .card {
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    @apply rounded-2xl;
+  }
+
+  .input-base {
+    background-color: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    @apply rounded-xl px-4 py-2.5 text-sm w-full outline-none transition-all duration-150;
+  }
+
+  .input-base:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(0, 182, 122, 0.12);
+  }
+
+  .input-base::placeholder {
+    color: var(--text-subtle);
+  }
+
+  .btn-primary {
+    background-color: var(--accent);
+    @apply text-white font-medium text-sm px-5 py-2.5 rounded-xl transition-all duration-150 flex items-center gap-2 justify-center;
+  }
+
+  .btn-primary:hover {
+    background-color: var(--accent-hover);
+    @apply -translate-y-px shadow-md;
+  }
+
+  .btn-primary:active {
+    @apply translate-y-0 shadow-none;
+  }
+
+  .btn-secondary {
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    @apply font-medium text-sm px-5 py-2.5 rounded-xl transition-all duration-150 flex items-center gap-2 justify-center;
+  }
+
+  .btn-secondary:hover {
+    background-color: var(--surface-2);
+    @apply -translate-y-px;
+  }
+
+  .label {
+    @apply block text-xs font-medium text-[var(--text-muted)] mb-1.5;
+  }
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 10px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text-subtle); }
