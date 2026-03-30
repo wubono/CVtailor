@@ -65,6 +65,8 @@ export default function CVListPage() {
   const [regenerating, setRegenerating] = useState<string | null>(null);
   const [editingGroupKey, setEditingGroupKey] = useState<string | null>(null);
   const [editingCompanyValue, setEditingCompanyValue] = useState("");
+  const [editingPositionKey, setEditingPositionKey] = useState<string | null>(null);
+  const [editingPositionValue, setEditingPositionValue] = useState("");
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [previewTitle, setPreviewTitle] = useState<string>("");
   const [refreshing, setRefreshing] = useState<string | null>(null);
@@ -220,6 +222,24 @@ export default function CVListPage() {
     } catch {
       toast.error("Failed to save company name");
       console.error("[saveGroupCompanyName]");
+    }
+  }
+
+  async function saveGroupJobTitle(group: CVGroup, currentValue: string) {
+    const title = currentValue.trim();
+    setEditingPositionKey(null);
+    if (title === (group.job_title ?? "")) return;
+    try {
+      const ids = group.cvs.map(c => c.id);
+      const { error } = await supabase
+        .from("generated_cvs")
+        .update({ job_title: title || null })
+        .in("id", ids);
+      if (error) throw error;
+      setCvs((prev) => prev.map(c => ids.includes(c.id) ? { ...c, job_title: title || null } : c));
+      toast.success("Position updated");
+    } catch {
+      toast.error("Failed to save position");
     }
   }
 
@@ -504,14 +524,39 @@ export default function CVListPage() {
                             <span
                               className="text-sm font-semibold text-[var(--text)] truncate cursor-text hover:text-accent flex items-center gap-1"
                               title="Click to edit"
-                              onClick={(e) => { e.stopPropagation(); setEditingGroupKey(group.key); setEditingCompanyValue(group.company_name ?? ""); }}
+                              onClick={(e) => { e.stopPropagation(); setEditingPositionKey(null); setEditingGroupKey(group.key); setEditingCompanyValue(group.company_name ?? ""); }}
                             >
                               {group.company_name ?? <span className="italic text-[var(--text-subtle)] font-normal">Unknown company</span>}
                               <Pencil size={10} className="opacity-30 shrink-0" />
                             </span>
                           )}
-                          {group.job_title && (
-                            <span className="text-xs text-[var(--text-muted)] truncate">— {group.job_title}</span>
+                          {editingPositionKey === group.key ? (
+                            <input
+                              autoFocus
+                              className="input-base py-0.5 text-xs"
+                              value={editingPositionValue}
+                              onClick={(e) => e.stopPropagation()}
+                              onChange={(e) => setEditingPositionValue(e.target.value)}
+                              onBlur={(e) => saveGroupJobTitle(group, e.target.value)}
+                              onKeyDown={(e) => {
+                                if (e.key === "Enter") saveGroupJobTitle(group, editingPositionValue);
+                                if (e.key === "Escape") setEditingPositionKey(null);
+                              }}
+                            />
+                          ) : (
+                            <span
+                              className="text-xs text-[var(--text-muted)] truncate cursor-text hover:text-accent flex items-center gap-1"
+                              title="Click to edit position"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setEditingGroupKey(null);
+                                setEditingPositionKey(group.key);
+                                setEditingPositionValue(group.job_title ?? "");
+                              }}
+                            >
+                              — {group.job_title ?? <span className="italic text-[var(--text-subtle)]">Unknown position</span>}
+                              <Pencil size={9} className="opacity-30 shrink-0" />
+                            </span>
                           )}
                         </div>
                       </div>
